@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Python Certification Exam</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Syne:wght@400;500;700&display=swap" rel="stylesheet"/>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Syne',sans-serif;background:#0f0f1a;color:#e8e6f0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem}
+    .screen{display:none;width:100%;max-width:700px;animation:fadeIn .4s ease}
+    .screen.active{display:block}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+    .badge{display:inline-block;background:#7f77dd22;color:#afa9ec;border:1px solid #534ab755;font-size:11px;padding:4px 12px;border-radius:20px;font-family:'IBM Plex Mono',monospace;letter-spacing:.05em;margin-bottom:1.5rem}
+    h1{font-size:2rem;font-weight:700;color:#fff;line-height:1.2;margin-bottom:.5rem}
+    .subtitle{color:#9997b0;font-size:.95rem;margin-bottom:2rem}
+    .card{background:#16162a;border:0.5px solid #2e2d4a;border-radius:16px;padding:2rem}
+    .field{margin-bottom:1.2rem}
+    .field label{display:block;font-size:.8rem;color:#9997b0;margin-bottom:.5rem;letter-spacing:.05em;text-transform:uppercase;font-family:'IBM Plex Mono',monospace}
+    .field input,.field textarea,.field select{width:100%;background:#0f0f1a;border:1px solid #2e2d4a;border-radius:10px;padding:.75rem 1rem;color:#e8e6f0;font-size:.95rem;font-family:'Syne',sans-serif;outline:none;transition:border-color .2s;resize:vertical}
+    .field input:focus,.field textarea:focus{border-color:#7f77dd}
+    .btn{width:100%;padding:.9rem;background:#7f77dd;color:#fff;border:none;border-radius:10px;font-size:1rem;font-weight:600;font-family:'Syne',sans-serif;cursor:pointer;transition:background .2s,transform .1s;margin-top:.5rem}
+    .btn:hover{background:#afa9ec;color:#0f0f1a}
+    .btn:active{transform:scale(.98)}
+    .btn:disabled{background:#2e2d4a;color:#555;cursor:not-allowed}
+    .btn.danger{background:#d85a30}
+    .btn.danger:hover{background:#f0997b;color:#0f0f1a}
+    .btn.success{background:#1d9e75}
+    .btn.success:hover{background:#5dcaa5;color:#0f0f1a}
+    .btn.ghost{background:#16162a;border:1px solid #2e2d4a;margin-top:.75rem}
+    .btn.ghost:hover{background:#2e2d4a;color:#fff}
+
+    /* Guidelines */
+    .guideline-list{list-style:none;margin:1.5rem 0}
+    .guideline-list li{display:flex;gap:.75rem;padding:.75rem 1rem;border-radius:10px;background:#0f0f1a;border:1px solid #2e2d4a;margin-bottom:.6rem;font-size:.9rem;color:#cccadf;line-height:1.5}
+    .guideline-list li .icon{font-size:1.1rem;flex-shrink:0;margin-top:1px}
+    .agree-row{display:flex;align-items:center;gap:.75rem;padding:1rem;background:#7f77dd11;border:1px solid #534ab755;border-radius:10px;margin-top:1.25rem;cursor:pointer}
+    .agree-row input[type=checkbox]{accent-color:#7f77dd;width:18px;height:18px;flex-shrink:0;cursor:pointer}
+    .agree-row span{font-size:.9rem;color:#afa9ec}
+
+    /* Exam */
+    .exam-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;padding-bottom:1rem;border-bottom:1px solid #2e2d4a}
+    .exam-title{font-size:1.1rem;font-weight:600}
+    .progress-pill{background:#7f77dd22;color:#afa9ec;border:1px solid #534ab755;padding:4px 14px;border-radius:20px;font-size:.8rem;font-family:'IBM Plex Mono',monospace}
+    .q-block{background:#0f0f1a;border:1px solid #2e2d4a;border-radius:12px;padding:1.25rem;margin-bottom:1rem}
+    .q-num{font-size:.75rem;color:#7f77dd;font-family:'IBM Plex Mono',monospace;margin-bottom:.5rem;text-transform:uppercase;letter-spacing:.05em}
+    .q-text{font-size:.95rem;color:#e8e6f0;margin-bottom:1rem;line-height:1.5}
+    .option{display:flex;align-items:center;gap:.75rem;padding:.6rem .9rem;border-radius:8px;border:1px solid #2e2d4a;margin-bottom:.5rem;cursor:pointer;transition:border-color .2s,background .2s}
+    .option:hover{border-color:#7f77dd;background:#7f77dd11}
+    .option input[type=radio]{accent-color:#7f77dd;width:16px;height:16px;flex-shrink:0}
+    .option label{cursor:pointer;font-size:.9rem;color:#cccadf}
+
+    /* Result */
+    .result-card{text-align:center;padding:3rem 2rem}
+    .score-ring{width:140px;height:140px;border-radius:50%;background:#0f0f1a;border:4px solid #7f77dd;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto 1.5rem}
+    .score-num{font-size:2.5rem;font-weight:700;color:#fff;font-family:'IBM Plex Mono',monospace;line-height:1}
+    .score-denom{font-size:.85rem;color:#9997b0;font-family:'IBM Plex Mono',monospace}
+    .result-msg{font-size:1.4rem;font-weight:600;margin-bottom:.75rem}
+    .result-sub{color:#9997b0;font-size:.9rem;margin-bottom:2rem}
+    .pass .score-ring{border-color:#1d9e75}
+    .pass .result-msg{color:#5dcaa5}
+    .fail .score-ring{border-color:#d85a30}
+    .fail .result-msg{color:#f0997b}
+    .attempts-badge{display:inline-block;background:#d85a3022;color:#f0997b;border:1px solid #d85a3055;font-size:.8rem;padding:4px 12px;border-radius:20px;font-family:'IBM Plex Mono',monospace;margin-bottom:1.25rem}
+
+    /* Feedback */
+    .stars{display:flex;gap:.5rem;justify-content:center;margin:1rem 0}
+    .star{font-size:2rem;cursor:pointer;color:#2e2d4a;transition:color .15s}
+    .star.active{color:#f0c040}
+    .error-box{background:#d85a3022;border:1px solid #d85a3055;color:#f0997b;border-radius:10px;padding:.75rem 1rem;font-size:.875rem;margin-bottom:1rem;display:none}
+  </style>
+</head>
+<body>
+<div style="width:100%;max-width:700px;margin:0 auto">
+
+  <!-- SCREEN 1: Register -->
+  <div class="screen active" id="screen-register">
+    <div style="margin-bottom:2rem">
+      <span class="badge">Python Certification Portal</span>
+      <h1>Test Your Python Skills</h1>
+      <p class="subtitle">Register to begin your certification exam</p>
+    </div>
+    <div class="card">
+      <div id="reg-error" class="error-box"></div>
+      <div class="field"><label>Full Name</label><input id="r-name" type="text" placeholder="Rahul Sharma"/></div>
+      <div class="field"><label>Email Address</label><input id="r-email" type="email" placeholder="rahul@example.com"/></div>
+      <div class="field"><label>College / Institution</label><input id="r-college" type="text" placeholder="MIT College of Engineering"/></div>
+      <button class="btn" onclick="register()">Continue →</button>
+    </div>
+  </div>
+
+  <!-- SCREEN 2: Guidelines -->
+  <div class="screen" id="screen-guidelines">
+    <div style="margin-bottom:2rem">
+      <span class="badge">Exam Guidelines</span>
+      <h1>Before You Begin</h1>
+      <p class="subtitle">Please read all rules carefully before starting</p>
+    </div>
+    <div class="card">
+      <ul class="guideline-list">
+        <li><span class="icon">📋</span>The exam consists of <strong>25 multiple choice questions</strong> on Python programming.</li>
+        <li><span class="icon">🎯</span>You must score <strong>20 out of 25</strong> or more to pass and receive a certificate.</li>
+        <li><span class="icon">🔁</span>If you fail, you are allowed <strong>one retry</strong>. After two failed attempts, you cannot retake the exam.</li>
+        <li><span class="icon">🏆</span>Once you pass and receive a certificate, you <strong>cannot retake</strong> the exam.</li>
+        <li><span class="icon">⏱️</span>There is <strong>no time limit</strong>. Take your time and answer carefully.</li>
+        <li><span class="icon">💬</span>After the exam, you must submit a <strong>feedback form</strong> before downloading your certificate.</li>
+        <li><span class="icon">🚫</span>Do not refresh or close the browser during the exam — your progress will be lost.</li>
+      </ul>
+      <div class="agree-row" onclick="toggleAgree()">
+        <input type="checkbox" id="agree-checkbox"/>
+        <span>I have read and agree to all the exam guidelines above</span>
+      </div>
+      <button class="btn" id="start-btn" disabled onclick="startExam()">Start Exam →</button>
+    </div>
+  </div>
+
+  <!-- SCREEN 3: Exam -->
+  <div class="screen" id="screen-exam">
+    <div class="exam-header">
+      <span class="exam-title">Python MCQ Exam</span>
+      <span class="progress-pill" id="q-count">25 questions</span>
+    </div>
+    <div id="questions-wrap"></div>
+    <button class="btn danger" onclick="submitExam()" style="margin-top:1rem">Submit Exam</button>
+  </div>
+
+  <!-- SCREEN 4: Feedback -->
+  <div class="screen" id="screen-feedback">
+    <div style="margin-bottom:2rem">
+      <span class="badge">Almost Done</span>
+      <h1>Share Your Feedback</h1>
+      <p class="subtitle" id="feedback-subtitle">Your opinion helps us improve the exam experience</p>
+    </div>
+    <div class="card">
+      <div class="field">
+        <label>How would you rate this exam?</label>
+        <div class="stars" id="star-row">
+          <span class="star" onclick="setRating(1)">★</span>
+          <span class="star" onclick="setRating(2)">★</span>
+          <span class="star" onclick="setRating(3)">★</span>
+          <span class="star" onclick="setRating(4)">★</span>
+          <span class="star" onclick="setRating(5)">★</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>Comments (optional)</label>
+        <textarea id="fb-comment" rows="4" placeholder="Share your thoughts about the exam..."></textarea>
+      </div>
+      <button class="btn" onclick="submitFeedback()">Submit Feedback →</button>
+    </div>
+  </div>
+
+  <!-- SCREEN 5: Result -->
+  <div class="screen" id="screen-result">
+    <div class="card result-card" id="result-card">
+      <div class="score-ring">
+        <span class="score-num" id="r-score">0</span>
+        <span class="score-denom">/25</span>
+      </div>
+      <p class="result-msg" id="r-msg"></p>
+      <p class="result-sub" id="r-sub"></p>
+      <div id="attempts-info"></div>
+      <a id="cert-link" href="#" style="display:none;text-decoration:none">
+        <button class="btn success">Download Certificate ↓</button>
+      </a>
+      <button class="btn ghost" id="retry-btn" style="display:none" onclick="retryExam()">Retry Exam</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const API = 'http://127.0.0.1:8000/api';
+  let candidateId = null;
+  let questions = [];
+  let examResult = null;
+  let selectedRating = 0;
+
+  function goTo(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  function showError(elId, msg) {
+    const el = document.getElementById(elId);
+    el.textContent = msg;
+    el.style.display = 'block';
+  }
+
+  function hideError(elId) {
+    document.getElementById(elId).style.display = 'none';
+  }
+
+  // ── REGISTER ──
+  async function register() {
+    hideError('reg-error');
+    const name = document.getElementById('r-name').value.trim();
+    const email = document.getElementById('r-email').value.trim();
+    const college = document.getElementById('r-college').value.trim();
+    if (!name || !email || !college) { showError('reg-error', 'Please fill all fields.'); return; }
+
+    try {
+      const res = await fetch(`${API}/register/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, college })
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        if (data.error === 'certificate_exists')
+          showError('reg-error', '🏆 You have already passed and received your certificate. Retaking is not allowed.');
+        else if (data.error === 'max_attempts')
+          showError('reg-error', '❌ You have used all your exam attempts (max 2). You cannot retake.');
+        else
+          showError('reg-error', data.message || 'Registration failed.');
+        return;
+      }
+
+      candidateId = data.candidate_id;
+      goTo('screen-guidelines');
+    } catch(e) {
+      showError('reg-error', 'Server error. Make sure Django is running.');
+    }
+  }
+
+  // ── GUIDELINES ──
+  function toggleAgree() {
+    const cb = document.getElementById('agree-checkbox');
+    cb.checked = !cb.checked;
+    document.getElementById('start-btn').disabled = !cb.checked;
+  }
+
+  // ── START EXAM ──
+  async function startExam() {
+    try {
+      const qRes = await fetch(`${API}/questions/`);
+      questions = await qRes.json();
+
+      const wrap = document.getElementById('questions-wrap');
+      wrap.innerHTML = '';
+      questions.forEach((q, i) => {
+        wrap.innerHTML += `<div class="q-block">
+          <div class="q-num">Question ${i + 1}</div>
+          <div class="q-text">${q.text}</div>
+          ${['a','b','c','d'].map(opt => `
+          <div class="option">
+            <input type="radio" name="q${q.id}" id="q${q.id}_${opt}" value="${opt}"/>
+            <label for="q${q.id}_${opt}">${q['option_' + opt]}</label>
+          </div>`).join('')}
+        </div>`;
+      });
+
+      document.getElementById('q-count').textContent = `${questions.length} questions`;
+      goTo('screen-exam');
+    } catch(e) {
+      alert('Failed to load questions. Check Django server.');
+    }
+  }
+
+  // ── SUBMIT EXAM ──
+  async function submitExam() {
+    const answers = {};
+    questions.forEach(q => {
+      const sel = document.querySelector(`input[name="q${q.id}"]:checked`);
+      if (sel) answers[String(q.id)] = sel.value;
+    });
+
+    if (Object.keys(answers).length < questions.length) {
+      if (!confirm(`You have unanswered questions. Submit anyway?`)) return;
+    }
+
+    try {
+      const res = await fetch(`${API}/submit/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ candidate_id: candidateId, answers })
+      });
+      const data = await res.json();
+      examResult = data;
+
+      // Update feedback subtitle based on result
+      document.getElementById('feedback-subtitle').textContent = data.passed
+        ? '🎉 You passed! Submit feedback to download your certificate.'
+        : '📝 Submit feedback before seeing your result.';
+
+      goTo('screen-feedback');
+    } catch(e) {
+      alert('Submit failed. Check console.');
+      console.error(e);
+    }
+  }
+
+  // ── FEEDBACK ──
+  function setRating(n) {
+    selectedRating = n;
+    document.querySelectorAll('.star').forEach((s, i) => {
+      s.classList.toggle('active', i < n);
+    });
+  }
+
+  async function submitFeedback() {
+    if (selectedRating === 0) { alert('Please select a star rating.'); return; }
+    const comment = document.getElementById('fb-comment').value.trim();
+
+    try {
+      await fetch(`${API}/feedback/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ candidate_id: candidateId, rating: selectedRating, comment })
+      });
+    } catch(e) {
+      console.error('Feedback error:', e);
+    }
+
+    // Now show result
+    showResult();
+  }
+
+  // ── SHOW RESULT ──
+  function showResult() {
+    const data = examResult;
+    const score = typeof data.score === 'number' ? data.score : 0;
+
+    document.getElementById('r-score').textContent = score;
+    document.getElementById('r-msg').textContent = data.message || '';
+
+    const card = document.getElementById('result-card');
+    const certLink = document.getElementById('cert-link');
+    const retryBtn = document.getElementById('retry-btn');
+    const attemptsInfo = document.getElementById('attempts-info');
+
+    if (data.passed) {
+      card.className = 'card result-card pass';
+      document.getElementById('r-sub').textContent = 'Excellent! Your certificate is ready to download.';
+      certLink.href = `http://127.0.0.1:8000${data.certificate_url}`;
+      certLink.style.display = 'block';
+      retryBtn.style.display = 'none';
+      attemptsInfo.innerHTML = '';
+    } else {
+      card.className = 'card result-card fail';
+      if (data.attempts_left > 0) {
+        document.getElementById('r-sub').textContent = 'You did not qualify this time.';
+        attemptsInfo.innerHTML = `<div class="attempts-badge">⚡ ${data.attempts_left} retry remaining</div>`;
+        retryBtn.style.display = 'block';
+      } else {
+        document.getElementById('r-sub').textContent = 'You have used all your attempts.';
+        attemptsInfo.innerHTML = `<div class="attempts-badge">No retries remaining</div>`;
+        retryBtn.style.display = 'none';
+      }
+      certLink.style.display = 'none';
+    }
+
+    goTo('screen-result');
+  }
+
+  // ── RETRY ──
+  function retryExam() {
+    questions = [];
+    examResult = null;
+    selectedRating = 0;
+    document.querySelectorAll('.star').forEach(s => s.classList.remove('active'));
+    document.getElementById('fb-comment').value = '';
+    document.getElementById('agree-checkbox').checked = false;
+    document.getElementById('start-btn').disabled = true;
+    goTo('screen-guidelines');
+  }
+</script>
+
+</body>
+</html>
