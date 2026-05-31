@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Python Certification Exam</title>
+</head>
+<body>
+
+  <!-- Screen 1: Registration -->
+  <div id="register-screen">
+    <h1>Python Certification Exam</h1>
+    <input id="name" placeholder="Full Name" />
+    <input id="email" placeholder="Email" />
+    <input id="college" placeholder="College Name" />
+    <button onclick="startExam()">Start Exam</button>
+  </div>
+
+  <!-- Screen 2: Exam -->
+  <div id="exam-screen" style="display:none">
+    <h2>Python MCQ Exam</h2>
+    <div id="questions-container"></div>
+    <button onclick="submitExam()">Submit Exam</button>
+  </div>
+
+  <!-- Screen 3: Result -->
+  <div id="result-screen" style="display:none">
+    <h2 id="result-message"></h2>
+    <p id="result-score"></p>
+    <a id="cert-link" href="#" style="display:none">
+      <button>Download Certificate</button>
+    </a>
+  </div>
+
+  <script>
+    const API = 'http://127.0.0.1:8000/api';
+    let candidateId = null;
+    let questions = [];
+
+    async function startExam() {
+      const name = document.getElementById('name').value;
+      const email = document.getElementById('email').value;
+      const college = document.getElementById('college').value;
+
+      const res = await fetch(`${API}/register/`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ name, email, college })
+      });
+      const data = await res.json();
+      candidateId = data.candidate_id;
+
+      // Load questions
+      const qRes = await fetch(`${API}/questions/`);
+      questions = await qRes.json();
+
+      const container = document.getElementById('questions-container');
+      container.innerHTML = '';
+      questions.forEach((q, i) => {
+        container.innerHTML += `
+          <div>
+            <p><b>Q${i+1}: ${q.text}</b></p>
+            <label><input type="radio" name="q${q.id}" value="a"> ${q.option_a}</label><br>
+            <label><input type="radio" name="q${q.id}" value="b"> ${q.option_b}</label><br>
+            <label><input type="radio" name="q${q.id}" value="c"> ${q.option_c}</label><br>
+            <label><input type="radio" name="q${q.id}" value="d"> ${q.option_d}</label><br>
+          </div><hr>`;
+      });
+
+      document.getElementById('register-screen').style.display = 'none';
+      document.getElementById('exam-screen').style.display = 'block';
+    }
+
+    async function submitExam() {
+      const answers = {};
+      questions.forEach(q => {
+        const selected = document.querySelector(`input[name="q${q.id}"]:checked`);
+        if (selected) answers[q.id] = selected.value;
+      });
+
+      const res = await fetch(`${API}/submit/`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ candidate_id: candidateId, answers })
+      });
+      const data = await res.json();
+
+      document.getElementById('result-message').textContent = data.message;
+      document.getElementById('result-score').textContent = `Score: ${data.score}/25`;
+
+      if (data.passed) {
+        const link = document.getElementById('cert-link');
+        link.href = `http://127.0.0.1:8000${data.certificate_url}`;
+        link.style.display = 'block';
+      }
+
+      document.getElementById('exam-screen').style.display = 'none';
+      document.getElementById('result-screen').style.display = 'block';
+    }
+  </script>
+</body>
+</html>
